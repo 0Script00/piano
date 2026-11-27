@@ -386,7 +386,7 @@ function startNote(token, note, midi, keyElement = keyElements.get(midi), instru
 		volume: trackSettings?.volume ?? 1,
 		muted: trackSettings?.muted ?? false,
 		pan: trackSettings?.pan ?? 0,
-		baseGain: nesWaveforms.has(instrument) ? 0.28 : 0.8,
+		baseGain: nesWaveforms.has(instrument) ? 0.35 : 1,
 	};
 	activeVoices.set(token, voice);
 	panner.pan.value = voice.pan;
