@@ -13,13 +13,15 @@ const notes = [
 	{ name: "시", note: "B", key: "J", code: "KeyJ", black: false },
 ];
 const upperOctaveNotes = [
-	{ note: "C", code: "KeyL" },
-	{ note: "D", code: "Semicolon" },
-	{ note: "E", code: "Quote" },
-	{ note: "F", code: "Enter" },
-	{ note: "C#", code: "KeyP" },
-	{ note: "D#", code: "BracketLeft" },
-	{ note: "F#", code: "Backslash" },
+	{ note: "C", code: "KeyK" },
+	{ note: "D", code: "KeyL" },
+	{ note: "E", code: "Semicolon" },
+	{ note: "F", code: "Quote" },
+	{ note: "G", code: "Enter" },
+	{ note: "C#", code: "KeyO" },
+	{ note: "D#", code: "KeyP" },
+	{ note: "F#", code: "BracketRight" },
+	{ note: "G#", code: "Backslash" },
 ];
 
 const whiteKeys = document.querySelector("#white-keys");
