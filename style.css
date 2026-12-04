@@ -301,6 +301,39 @@ h2 { margin: 0; font-size: 19px; font-weight: 700; }
 	.library-storage-note { text-align: right; }
 }
 
+.step-button, .transport-button, .library-action {
+	border-color: #c9c7bd;
+	border-radius: 0 0 4px 4px;
+	border-bottom: 4px solid #c7c4ba;
+	color: #343831;
+	background: linear-gradient(180deg, #fffefa 0%, #fffefa 72%, #eeece4 100%);
+	box-shadow: 0 2px 0 #b9b7ae;
+	transition: background 130ms ease, border-color 130ms ease, color 130ms ease, transform 90ms ease, box-shadow 90ms ease;
+}
+
+.step-button:hover, .step-button:focus-visible,
+.transport-button:hover:not(:disabled), .transport-button:focus-visible,
+.library-action:hover, .library-action:focus-visible {
+	border-color: #8d9b8c;
+	color: var(--green);
+	background: #f0f3eb;
+}
+
+.step-button:active, .transport-button:active:not(:disabled), .library-action:active {
+	transform: translateY(2px);
+	border-bottom-width: 2px;
+	box-shadow: none;
+}
+
+.record-button.is-recording {
+	border-color: #d6b5a9;
+	border-bottom-color: #c58f80;
+	color: #a93f2a;
+	background: #f7e8e2;
+}
+
+.transport-button:disabled { box-shadow: none; }
+
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }

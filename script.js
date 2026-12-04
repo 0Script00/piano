@@ -64,6 +64,24 @@ const heldCodes = new Set();
 const activeVoices = new Map();
 const keyElements = new Map();
 const pitchNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const buttonSoundNotes = {
+	"octave-down": "C4",
+	"octave-up": "C#4",
+	"record-toggle": "D4",
+	"play-recording": "D#4",
+	"clear-recording": "E4",
+	"save-recording": "F4",
+	"export-recording": "F#4",
+	"add-mixer-track": "G#3",
+	"import-recording-json": "A3",
+	"export-mix-json": "G#4",
+	"import-mix-json": "A4",
+	"play-mix": "B5",
+	"clear-mix": "G3",
+};
+const configuredButtonSoundMidis = new Set(Object.values(buttonSoundNotes).map(midiForPitch));
+const dynamicButtonSoundMidis = Array.from({ length: 88 }, (_, index) => index + 21)
+	.filter((midi) => !configuredButtonSoundMidis.has(midi));
 const recordingEvents = [];
 const recordingTokens = new Set();
 const playbackTimers = [];
@@ -219,7 +237,7 @@ function updateRecorder() {
 }
 
 function captureRecordingEvent(type, token, midi, instrument = instrumentSelect.value) {
-	if (!isRecording || token.startsWith("background-")) return;
+	if (!isRecording || token.startsWith("background-") || token.startsWith("ui-button-")) return;
 	if (type === "off" && !recordingTokens.has(token)) return;
 	if (type === "on") recordingTokens.add(token);
 	else recordingTokens.delete(token);
@@ -639,6 +657,23 @@ function midiForPitch(pitch) {
 	return pitchClass >= 0 && midi >= 21 && midi <= 108 ? midi : null;
 }
 
+function registerButtonSounds() {
+	let dynamicIndex = 0;
+	for (const button of document.querySelectorAll("button:not(.piano-key)")) {
+		const pitch = buttonSoundNotes[button.id];
+		const midi = pitch ? midiForPitch(pitch) : dynamicButtonSoundMidis[dynamicIndex++];
+		if (midi !== undefined && midi !== null) button.dataset.buttonSoundMidi = String(midi);
+	}
+}
+
+function playButtonSound(button) {
+	const midi = Number(button.dataset.buttonSoundMidi);
+	if (!Number.isFinite(midi)) return;
+	const token = `ui-button-${Date.now()}-${Math.random()}`;
+	startNote(token, { note: pitchNames[midi % 12] }, midi, null, "piano");
+	window.setTimeout(() => stopNote(token), 260);
+}
+
 function eventsToTimeline(events) {
 	const timeline = {};
 	const activeNotes = new Map();
@@ -871,6 +906,7 @@ function renderMixerTracks() {
 		emptyState.className = "library-empty";
 		emptyState.textContent = "녹음을 믹서에 추가해 트랙을 쌓아 보세요.";
 		mixerTracksElement.append(emptyState);
+		registerButtonSounds();
 		updateRecorder();
 		return;
 	}
@@ -942,6 +978,7 @@ function renderMixerTracks() {
 		row.append(name, instrument, volumeLabel, panLabel, muteLabel, remove);
 		mixerTracksElement.append(row);
 	}
+	registerButtonSounds();
 	updateRecorder();
 }
 
@@ -1006,6 +1043,7 @@ function renderSavedRecordings() {
 		emptyState.className = "library-empty";
 		emptyState.textContent = "저장된 녹음이 없습니다.";
 		savedRecordingsElement.append(emptyState);
+		registerButtonSounds();
 		return;
 	}
 
@@ -1046,6 +1084,7 @@ function renderSavedRecordings() {
 		row.append(details, actions);
 		savedRecordingsElement.append(row);
 	}
+	registerButtonSounds();
 }
 
 function renderBackgroundRecordingOptions() {
@@ -1179,6 +1218,11 @@ document.querySelector("#octave-up").addEventListener("click", () => {
 	baseOctave = Math.min(7, baseOctave + 1);
 	updateOctave();
 });
+
+document.addEventListener("click", (event) => {
+	const button = event.target.closest("button:not(.piano-key)");
+	if (button && !button.disabled) playButtonSound(button);
+}, true);
 
 recordButton.addEventListener("click", toggleRecording);
 playButton.addEventListener("click", togglePlayback);
