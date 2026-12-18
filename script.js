@@ -60,8 +60,10 @@ const mixerTracksElement = document.querySelector("#mixer-tracks");
 const playMixButton = document.querySelector("#play-mix");
 const mixPlayLabel = document.querySelector("#mix-play-label");
 const clearMixButton = document.querySelector("#clear-mix");
+const sustainPedal = document.querySelector("#sustain-pedal");
 const heldCodes = new Set();
 const activeVoices = new Map();
+const sustainedVoices = new Map();
 const keyElements = new Map();
 const pitchNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const buttonSoundNotes = {
@@ -121,6 +123,7 @@ let recordingStartedAt = 0;
 let isRecording = false;
 let isPlaying = false;
 let isMixPlaying = false;
+let isSustainPedalDown = false;
 let mixPlaybackTimers = [];
 let backgroundPlaybackTimers = [];
 let metronomeSchedulerTimer = null;
@@ -448,7 +451,47 @@ function stopNote(token) {
 	const voice = activeVoices.get(token);
 	if (!voice) return;
 	captureRecordingEvent("off", token, voice.midi, voice.instrument);
+	const canSustain = isSustainPedalDown &&
+		(token.startsWith("keyboard-") || token.startsWith("pointer-"));
+	if (canSustain) {
+		voice.sustained = true;
+		activeVoices.delete(token);
+		sustainedVoices.set(token, voice);
+		if (![...activeVoices.values()].some((active) => active.keyElement === voice.keyElement)) {
+			voice.keyElement?.classList.remove("is-active");
+		}
+		return;
+	}
+	releaseVoice(token);
+}
+
+function releaseVoice(token) {
+	const voice = activeVoices.get(token);
+	if (!voice) return;
 	activeVoices.delete(token);
+	const now = audioContext.currentTime;
+	voice.gain.gain.cancelScheduledValues(now);
+	voice.gain.gain.setTargetAtTime(0.0001, now, 0.04);
+	if (voice.source) voice.source.stop(now + 0.18);
+	if (![...activeVoices.values()].some((active) => active.keyElement === voice.keyElement)) {
+		voice.keyElement?.classList.remove("is-active");
+	}
+}
+
+function setSustainPedal(down) {
+	if (isSustainPedalDown === down) return;
+	isSustainPedalDown = down;
+	sustainPedal.setAttribute("aria-pressed", String(down));
+	sustainPedal.classList.toggle("is-active", down);
+	if (!down) {
+		for (const token of [...sustainedVoices.keys()]) releaseSustainedVoice(token);
+	}
+}
+
+function releaseSustainedVoice(token) {
+	const voice = sustainedVoices.get(token);
+	if (!voice) return;
+	sustainedVoices.delete(token);
 	const now = audioContext.currentTime;
 	voice.gain.gain.cancelScheduledValues(now);
 	voice.gain.gain.setTargetAtTime(0.0001, now, 0.04);
@@ -1163,6 +1206,11 @@ window.addEventListener("keydown", (event) => {
 	const target = event.target;
 	const isTextInput = target instanceof HTMLElement &&
 		(target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+	if (event.code === "Space" && !isTextInput) {
+		event.preventDefault();
+		if (!event.repeat) setSustainPedal(true);
+		return;
+	}
 	const octaveKey = /^(?:Digit|Numpad)([1-7])$/.exec(event.code);
 	if (octaveKey && !event.ctrlKey && !event.altKey && !event.metaKey && !isTextInput) {
 		event.preventDefault();
@@ -1196,6 +1244,7 @@ window.addEventListener("keydown", (event) => {
 
 document.addEventListener("keyup", (event) => {
 	heldCodes.delete(event.code);
+	if (event.code === "Space") setSustainPedal(false);
 	if (["ControlLeft", "ControlRight", "ShiftLeft", "ShiftRight"].includes(event.code)) updateOctave();
 	if (notes.some((note) => note.code === event.code) ||
 		upperOctaveNotes.some((note) => note.code === event.code)) {
@@ -1203,9 +1252,19 @@ document.addEventListener("keyup", (event) => {
 	}
 });
 
+sustainPedal.addEventListener("pointerdown", (event) => {
+	event.preventDefault();
+	sustainPedal.setPointerCapture(event.pointerId);
+	setSustainPedal(true);
+});
+sustainPedal.addEventListener("pointerup", () => setSustainPedal(false));
+sustainPedal.addEventListener("pointercancel", () => setSustainPedal(false));
+sustainPedal.addEventListener("lostpointercapture", () => setSustainPedal(false));
+
 window.addEventListener("blur", () => {
 	for (const token of activeVoices.keys()) stopNote(token);
 	heldCodes.clear();
+	setSustainPedal(false);
 	updateOctave();
 });
 

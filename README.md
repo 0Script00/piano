@@ -14,6 +14,9 @@ Recording can use a saved recording as a temporary background track and an
 optional metronome. The metronome supports 20–300 BPM and time signatures with
 1–32 beats using a half-, quarter-, eighth-, or sixteenth-note denominator.
 
+Press and hold Space, or press and hold the pedal button, to sustain played
+notes until the pedal is released.
+
 Recordings and mixer tracks can be exported to and imported from JSON files.
 Files use `"type": "recode"` for a recording or `"type": "mixed"` for mixer
 tracks; each note track includes its instrument ID and stores note pitches and

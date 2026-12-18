@@ -232,6 +232,29 @@ h1 span { color: var(--green); }
 .black-key .key-letter { color: #c3c5bd; }
 .keyboard-footer { display: flex; align-items: center; justify-content: space-between; padding: 13px 2px 0; color: var(--muted); font-size: 10px; }
 .footer-mark { color: #656a60; font-family: "DM Mono", monospace; }
+.pedal-button {
+	min-width: 116px;
+	height: 34px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	padding: 0 8px;
+	border: 1px solid #cbc8bf;
+	border-bottom: 4px solid #b9b7ae;
+	border-radius: 4px;
+	color: #50554e;
+	background: linear-gradient(180deg, #fffefa 0%, #eeece4 100%);
+	box-shadow: 0 2px 0 #b9b7ae;
+	font-size: 10px;
+	cursor: pointer;
+	user-select: none;
+	touch-action: none;
+}
+.pedal-button kbd { padding: 2px 5px; border: 1px solid #cbc8bf; border-radius: 3px; background: #faf9f4; font-family: "DM Mono", monospace; font-size: 8px; }
+.pedal-mark { width: 8px; height: 8px; border: 1px solid #777972; border-radius: 50%; background: transparent; }
+.pedal-button[aria-pressed="true"] { transform: translateY(2px); border-bottom-width: 2px; color: var(--green); border-bottom-color: var(--green); background: #e8ede4; box-shadow: none; }
+.pedal-button[aria-pressed="true"] .pedal-mark { border-color: var(--green); background: var(--green); }
 
 .shortcuts {
 	display: grid;
